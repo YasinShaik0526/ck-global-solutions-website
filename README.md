@@ -1,32 +1,40 @@
-# React + TypeScript + Vite
+# C&K Global Solutions Website
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Production website for C&K Global Solutions (OPC) Private Limited, built with React, TypeScript, Vite, and React Router.
 
-Currently, two official plugins are available:
+## Development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```powershell
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Quality checks:
+
+```powershell
+npm run build
+npm run lint
+npm run test:e2e
+```
+
+## Deployment
+
+The project is configured for Netlify in `netlify.toml`. The SPA rewrite supports direct visits to routes such as `/services` and `/privacy`.
+
+## Enquiry Delivery
+
+FormSubmit delivers activated enquiries to `support@ckglobals.com`. The form includes service qualification, consent, a honeypot, and FormSubmit CAPTCHA configuration. WhatsApp is a user-confirmed prefilled chat because automatic delivery requires Meta Business API credentials.
+
+## Analytics and Search
+
+Set these optional variables in Netlify under **Site configuration > Environment variables**:
+
+- `VITE_GA_MEASUREMENT_ID`: Google Analytics 4 measurement ID.
+- `VITE_GOOGLE_SITE_VERIFICATION`: Google Search Console verification token.
+- `VITE_BING_SITE_VERIFICATION`: Bing Webmaster Tools verification token.
+
+After setting verification tokens, deploy the site, verify ownership in each webmaster portal, and submit `https://ckglobals.com/sitemap.xml`.
+
+## Content Integrity
+
+Credibility content uses verified company scope and service facts. Add named clients, testimonials, certifications, or measured project results only after written approval to publish them.

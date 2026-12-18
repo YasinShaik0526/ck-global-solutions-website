@@ -130,7 +130,7 @@ function App() {
 
       <main id="top">
         <section className={activeView === 'home' ? 'hero-section' : 'hero-section is-hidden'}>
-          <img className="hero-image" src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2200&q=88" alt="Modern collaborative office prepared for a strategic workshop" />
+          <img className="hero-image" src="/hero-office.webp" alt="Modern office and architectural workspace" />
           <div className="hero-shade" />
           <div className="hero-content">
             <p className="eyebrow"><Sparkles size={15} /> Intelligent systems. Human expertise.</p>
@@ -174,7 +174,7 @@ function App() {
 
         <section className={activeView === 'industries' ? 'approach-section section-view' : 'approach-section is-hidden'} id="industries">
           <div className="approach-image-wrap">
-            <img src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1400&q=88" alt="Business leaders collaborating around a table" />
+            <img src="/industries-network.png" alt="Abstract illustration of connected technology, industry, cloud, and healthcare systems" />
             <div className="image-note"><Globe2 size={21} /><span>Built for diverse<br />industries.</span></div>
           </div>
           <div className="approach-copy">

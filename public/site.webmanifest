@@ -1,0 +1,11 @@
+{
+  "name": "C&K Global Solutions",
+  "short_name": "C&K Global",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f3ed",
+  "theme_color": "#1d4f3a",
+  "icons": [
+    { "src": "/logo.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

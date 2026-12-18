@@ -1,6 +1,7 @@
 const jsonHeaders = {
   'Content-Type': 'application/json',
   'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
 }
 
 function jsonResponse(status, body) {
@@ -26,9 +27,13 @@ export default async (request) => {
   const name = clean(body.name, 100)
   const email = clean(body.email, 200)
   const message = clean(body.message, 2000)
+  const service = clean(body.service, 100) || 'General enquiry'
 
   if (!name || !email || !message) {
     return jsonResponse(400, { success: false, message: 'Name, email, and message are required' })
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return jsonResponse(400, { success: false, message: 'A valid email address is required' })
   }
 
   const accessToken = Netlify.env.get('WHATSAPP_ACCESS_TOKEN')
@@ -69,7 +74,7 @@ export default async (request) => {
         type: 'text',
         text: {
           preview_url: false,
-          body: `New C&K Global website enquiry\n\nName: ${name}\nEmail: ${email}\n\n${message}`,
+          body: `New C&K Global website enquiry\n\nName: ${name}\nEmail: ${email}\nService: ${service}\n\n${message}`,
         },
       }
 
