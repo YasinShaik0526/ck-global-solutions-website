@@ -256,6 +256,23 @@ function HomePage() {
         <ServiceCards />
         <div className="section-action"><Link className="back-link" to="/services">Explore all services <ArrowRight size={17} /></Link></div>
       </section>
+      <section className="projects-section section" aria-labelledby="projects-heading">
+        <div className="section-heading"><div><p className="section-kicker">Selected work</p><h2 id="projects-heading">Projects in focus.</h2></div><p>A selection of website and application work for our clients.</p></div>
+        <div className="projects-grid">
+          <article className="project-card">
+            <div className="project-card-top"><span>01 / Project</span><Globe2 size={26} aria-hidden="true" /></div>
+            <h3>Zenvira LIora</h3>
+            <p>Website and sales application.</p>
+            <ul aria-label="Project scope"><li>Website</li><li>Sales app</li></ul>
+          </article>
+          <article className="project-card">
+            <div className="project-card-top"><span>02 / Project</span><Globe2 size={26} aria-hidden="true" /></div>
+            <h3>Kindred Academy</h3>
+            <p>Website.</p>
+            <ul aria-label="Project scope"><li>Website</li></ul>
+          </article>
+        </div>
+      </section>
       <section className="why-section section section-view">
         <div className="section-heading"><div><p className="section-kicker">Why C&K</p><h2>One partner for<br />technology and talent.</h2></div><p>Practical expertise, clear communication, and delivery shaped around your operating environment.</p></div>
         <div className="why-grid">

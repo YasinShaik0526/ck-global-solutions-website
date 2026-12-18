@@ -27,6 +27,17 @@ test('service cards open complete service details', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Expected outcome' })).toBeVisible()
 })
 
+test('homepage shows the supplied company project scopes', async ({ page }) => {
+  await page.goto('/')
+  const projects = page.getByRole('region', { name: 'Projects in focus.' })
+  const zenvira = projects.locator('article').filter({ has: page.getByRole('heading', { name: 'Zenvira LIora' }) })
+  const kindred = projects.locator('article').filter({ has: page.getByRole('heading', { name: 'Kindred Academy' }) })
+  await expect(zenvira).toContainText('Website')
+  await expect(zenvira).toContainText('Sales app')
+  await expect(kindred).toContainText('Website')
+  await expect(kindred).not.toContainText('Sales app')
+})
+
 test('homepage FAQ opens and unknown routes show a 404 view', async ({ page }) => {
   await page.goto('/')
   await page.getByText('What services does C&K provide?', { exact: true }).click()
