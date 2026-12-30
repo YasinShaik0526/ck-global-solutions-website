@@ -2,19 +2,24 @@
 
 :root {
   font-family: 'DM Sans', sans-serif;
-  color: #17211d;
-  background: #f4f3ed;
+  color: #10234a;
+  background: #f7f9fd;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --ink: #17211d;
-  --muted: #56645c;
-  --paper: #f4f3ed;
+  --ink: #10234a;
+  --muted: #56647d;
+  --paper: #f7f9fd;
   --white: #ffffff;
-  --lime: #c8f264;
-  --green: #1d4f3a;
-  --coral: #f07a5a;
-  --line: rgba(23, 33, 29, 0.16);
+  --lime: #53c6f2;
+  --green: #174dc8;
+  --coral: #48c5e9;
+  --line: rgba(16, 35, 74, 0.14);
+  --font-body: 16px;
+  --font-small: 14px;
+  --font-card-title: 19px;
+  --font-section-title: 30px;
+  --font-page-title: 44px;
 }
 
 * {
@@ -30,6 +35,8 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  font-size: var(--font-body);
+  line-height: 1.55;
 }
 
 body,
@@ -62,4 +69,11 @@ img {
 ::selection {
   color: var(--ink);
   background: var(--lime);
+}
+
+@media (max-width: 768px) {
+  :root {
+    --font-section-title: 26px;
+    --font-page-title: 34px;
+  }
 }
