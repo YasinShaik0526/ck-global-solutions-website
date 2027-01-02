@@ -572,7 +572,7 @@ const routeMeta: Record<string, { title: string; description: string }> = {
   '/careers': { title: 'Careers | C&K Global Solutions', description: 'Explore career opportunities and connect with C&K Global Solutions.' },
 }
 
-type SubmitStatus = 'idle' | 'sending' | 'success' | 'activation' | 'error'
+type SubmitStatus = 'idle' | 'sending' | 'success' | 'error'
 
 function usePageMetadata() {
   const location = useLocation()
@@ -1870,17 +1870,14 @@ function ContactPage() {
     setWhatsappLink(`${whatsappUrl}?text=${whatsappMessage}`)
 
     try {
-      const response = await fetch('https://formsubmit.co/ajax/support@ckglobals.com', {
+      const response = await fetch('/api/enquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ name, email, phone, contactMethod, service, product, message, _subject: `New ${product || service} enquiry from ${name}`, _template: 'table', _captcha: 'true', _honey: '' }),
+        body: JSON.stringify({ name, email, phone, contactMethod, service, product, message, consent: true, website: '' }),
       })
-      const result = await response.json() as { success?: boolean | string; message?: string }
+      const result = await response.json() as { success?: boolean }
       if (!response.ok) throw new Error('Unable to submit enquiry')
-      if (result.success !== true && result.success !== 'true') {
-        if (result.message?.toLowerCase().includes('activation')) { setSubmitStatus('activation'); return }
-        throw new Error(result.message || 'Unable to submit enquiry')
-      }
+      if (result.success !== true) throw new Error('Unable to submit enquiry')
       setSubmitStatus('success')
       form.reset()
     } catch { setSubmitStatus('error') }
@@ -1915,17 +1912,16 @@ function ContactPage() {
               <p>Share your requirements, and we&apos;ll get back to you soon.</p>
             </div>
             {selectedProduct && <p className="product-enquiry-note">Product interest: <strong>{selectedProduct.title}</strong></p>}
-            <div className="field-row"><label>Name<input type="text" name="name" autoComplete="name" placeholder="Your name" required /></label><label>Email<input type="email" name="email" autoComplete="email" placeholder="you@example.com" required /></label></div>
-            <div className="field-row"><label>Phone (optional)<input type="tel" name="phone" autoComplete="tel" placeholder="+91..." /></label><label>Preferred contact<select name="contactMethod" defaultValue="email"><option value="email">Email</option><option value="whatsapp">WhatsApp</option><option value="phone">Phone</option></select></label></div>
+            <div className="field-row"><label>Name<input type="text" name="name" autoComplete="name" placeholder="Your name" maxLength={100} required /></label><label>Email<input type="email" name="email" autoComplete="email" placeholder="you@example.com" maxLength={200} required /></label></div>
+            <div className="field-row"><label>Phone (optional)<input type="tel" name="phone" autoComplete="tel" placeholder="+91..." maxLength={40} /></label><label>Preferred contact<select name="contactMethod" defaultValue="email"><option value="email">Email</option><option value="whatsapp">WhatsApp</option><option value="phone">Phone</option></select></label></div>
             <label>Service<select name="service" defaultValue={preselectedService} required><option value="" disabled>Select a service</option>{services.map((service) => <option value={service.slug} key={service.slug}>{service.title}</option>)}<option value="general">General enquiry</option></select></label>
             {selectedProduct && <input type="hidden" name="product" value={selectedProduct.title} />}
             <label className="honey-field" aria-hidden="true">Website<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label>
-            <label>How can we help?<textarea name="message" rows={3} placeholder="Tell us a little about your challenge" required /></label>
+            <label>How can we help?<textarea name="message" rows={3} placeholder="Tell us a little about your challenge" maxLength={2000} required /></label>
             <label className="consent-field"><input type="checkbox" required /> <span>I agree to the processing of my enquiry as described in the <Link to="/privacy">Privacy Policy</Link>.</span></label>
             <button className="button button-dark" type="submit" disabled={submitStatus === 'sending'}>{submitStatus === 'sending' ? 'Sending...' : 'Send enquiry'}{submitStatus !== 'sending' && <ArrowRight size={18} />}</button>
-            {submitStatus === 'success' && <div className="form-success" role="status"><CheckCircle2 size={20} aria-hidden="true" /><p>Your enquiry was sent successfully by email.</p><a className="whatsapp-button" href={whatsappLink} target="_blank" rel="noreferrer">Send on WhatsApp <ArrowRight size={17} /></a></div>}
-            {submitStatus === 'error' && <p className="form-error" role="alert">We could not send your enquiry. Please email support@ckglobals.com or use WhatsApp.</p>}
-            {submitStatus === 'activation' && <div className="form-error" role="alert"><p>Email delivery is being activated. Please continue on WhatsApp.</p><a className="whatsapp-button" href={whatsappLink} target="_blank" rel="noreferrer">Continue on WhatsApp <ArrowRight size={17} /></a></div>}
+            {submitStatus === 'success' && <div className="form-success" role="status"><CheckCircle2 size={20} aria-hidden="true" /><p>Your enquiry was received. We&apos;ll be in touch soon.</p><a className="whatsapp-button" href={whatsappLink} target="_blank" rel="noreferrer">Send on WhatsApp <ArrowRight size={17} /></a></div>}
+            {submitStatus === 'error' && <div className="form-error" role="alert"><p>We could not confirm your enquiry was received. Please email support@ckglobals.com or use WhatsApp.</p><a className="whatsapp-button" href={whatsappLink} target="_blank" rel="noreferrer">Continue on WhatsApp <ArrowRight size={17} /></a></div>}
           </form>
 
           <aside className="contact-sidebar">
@@ -1997,9 +1993,9 @@ function LegalPage({ type }: { type: 'privacy' | 'terms' }) {
       <p className="section-kicker">Legal</p><h1>{privacy ? 'Privacy Policy' : 'Website Terms'}</h1><p className="legal-updated">Effective 30 August 2026</p>
       {privacy ? <>
         <h2>Information we collect</h2><p>When you submit an enquiry, we collect the name, email address, service interest, and message you provide.</p>
-        <h2>How we use information</h2><p>We use this information to respond to enquiries, provide requested information, and maintain appropriate business records. Form submissions are processed by FormSubmit for delivery to our support inbox.</p>
+        <h2>How we use information</h2><p>We use this information to respond to enquiries, provide requested information, and maintain appropriate business records. Enquiries are stored by Supabase and notifications are processed by Resend for delivery to our support inbox.</p>
         <h2>Optional analytics</h2><p>Analytics is not loaded until you accept optional analytics in the consent banner. If declined or dismissed by leaving analytics disabled, Google Analytics configuration will not run.</p>
-        <h2>Sharing and retention</h2><p>We do not sell personal information. Information may be handled by service providers necessary to operate this website and deliver enquiries. We retain enquiry information only as long as reasonably required for business and legal purposes.</p>
+        <h2>Sharing and retention</h2><p>We do not sell personal information. Information may be handled by service providers necessary to operate this website and deliver enquiries. Website enquiry records are scheduled for deletion after 90 days during daily cleanup; copies received by email may be retained as reasonably required for business and legal purposes.</p>
         <h2>Your choices</h2><p>You may request access, correction, or deletion of enquiry information by emailing <a href="mailto:support@ckglobals.com">support@ckglobals.com</a>. WhatsApp interactions are also subject to WhatsApp&apos;s privacy terms.</p>
       </> : <>
         <h2>Website use</h2><p>This website provides general information about {companyName} and its services. You may use it only for lawful purposes.</p>

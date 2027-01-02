@@ -7,6 +7,7 @@
     "dev": "node ./node_modules/vite/bin/vite.js",
     "build": "node ./node_modules/typescript/bin/tsc -b && node ./node_modules/vite/bin/vite.js build",
     "lint": "node ./node_modules/oxlint/bin/oxlint",
+    "test:enquiry": "node --test netlify/tests/enquiry-functions.test.mjs",
     "preview": "node ./node_modules/vite/bin/vite.js preview",
     "test:e2e": "node ./node_modules/@playwright/test/cli.js test"
   },

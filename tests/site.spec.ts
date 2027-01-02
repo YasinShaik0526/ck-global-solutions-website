@@ -216,9 +216,9 @@ test('header and footer load the supplied full company logo', async ({ page }) =
 
 test('homepage product interest links keep the selected product in the enquiry', async ({ page }) => {
   let payload: Record<string, string> = {}
-  await page.route('https://formsubmit.co/ajax/**', async (route) => {
+  await page.route('**/api/enquiry', async (route) => {
     payload = route.request().postDataJSON()
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: 'true' }) })
+    await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ success: true }) })
   })
   await page.goto('/')
   const products = page.locator('#products')
@@ -229,10 +229,10 @@ test('homepage product interest links keep the selected product in the enquiry',
   await expect(page.getByText('Product interest: C&K Restaurant POS')).toBeVisible()
   await page.getByLabel('Name').fill('Test User')
   await page.getByLabel('Email', { exact: true }).fill('test@example.com')
-  await page.getByLabel('How can we help?').fill('Please share product details')
-  await page.getByText('I agree to the processing').click()
+  await page.getByRole('textbox', { name: 'How can we help?' }).fill('Please share product details')
+  await page.getByRole('checkbox', { name: /I agree to the processing/ }).check()
   await page.getByRole('button', { name: 'Send enquiry' }).click()
-  await expect(page.getByRole('status')).toContainText('sent successfully by email')
+  await expect(page.getByRole('status')).toContainText('enquiry was received')
   expect(payload.product).toBe('C&K Restaurant POS')
 })
 
@@ -351,17 +351,17 @@ test('navigation and layout remain usable at common screen widths', async ({ pag
 
 test('contact form sends a qualified enquiry and exposes WhatsApp fallback', async ({ page }) => {
   let payload: Record<string, string> = {}
-  await page.route('https://formsubmit.co/ajax/**', async (route) => {
+  await page.route('**/api/enquiry', async (route) => {
     payload = route.request().postDataJSON()
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: 'true' }) })
+    await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ success: true }) })
   })
   await page.goto('/contact?service=python-api-development')
   await page.getByLabel('Name').fill('Test User')
   await page.getByLabel('Email', { exact: true }).fill('test@example.com')
-  await page.getByLabel('How can we help?').fill('Test enquiry')
-  await page.getByText('I agree to the processing').click()
+  await page.getByRole('textbox', { name: 'How can we help?' }).fill('Test enquiry')
+  await page.getByRole('checkbox', { name: /I agree to the processing/ }).check()
   await page.getByRole('button', { name: 'Send enquiry' }).click()
-  await expect(page.getByRole('status')).toContainText('sent successfully by email')
+  await expect(page.getByRole('status')).toContainText('enquiry was received')
   expect(payload.service).toBe('python-api-development')
   await expect(page.getByRole('link', { name: 'Send on WhatsApp' })).toHaveAttribute('href', /wa\.me\/919985727179/)
 })
@@ -386,16 +386,17 @@ test('contact page presents verified contact channels, enquiry paths, and locati
 })
 
 test('contact form retains entries when sending fails', async ({ page }) => {
-  await page.route('https://formsubmit.co/ajax/**', (route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{}' }))
+  await page.route('**/api/enquiry', (route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{}' }))
   await page.goto('/contact')
   await page.getByLabel('Name').fill('Test User')
   await page.getByLabel('Email', { exact: true }).fill('test@example.com')
   await page.getByRole('combobox', { name: 'Service', exact: true }).selectOption('general')
-  await page.getByLabel('How can we help?').fill('Please contact me')
-  await page.getByText('I agree to the processing').click()
+  await page.getByRole('textbox', { name: 'How can we help?' }).fill('Please contact me')
+  await page.getByRole('checkbox', { name: /I agree to the processing/ }).check()
   await page.getByRole('button', { name: 'Send enquiry' }).click()
-  await expect(page.getByRole('alert')).toContainText('could not send')
-  await expect(page.getByLabel('How can we help?')).toHaveValue('Please contact me')
+  await expect(page.getByRole('alert')).toContainText('could not confirm')
+  await expect(page.getByRole('link', { name: 'Continue on WhatsApp' })).toHaveAttribute('href', /wa\.me\/919985727179/)
+  await expect(page.getByRole('textbox', { name: 'How can we help?' })).toHaveValue('Please contact me')
   await expect(page.getByLabel('Name')).toHaveValue('Test User')
 })
 
